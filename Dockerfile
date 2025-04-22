@@ -45,12 +45,12 @@ RUN yum install -y \
 
 RUN cpanm Algorithm::Diff@1.1903 \
     Data::OptList@0.110 \
-    Term::ANSIColor@2.02 \
-    Test::Deep@1.130 \
-    Moose@2.2013 \
+    Term::ANSIColor@2.00 \
+    Test::Deep@1.128 \
+    Moose@2.2012 \
     Devel::Declare@0.006022 \
     ExtUtils::XSBuilder@0.28 \
-    Apache::Test@1.43 \
+    Apache::Test@1.31 \
     ModPerl::MM \
     Apache2::Cookie@2.13
 
