@@ -50,7 +50,6 @@ RUN cpanm Algorithm::Diff@1.1903 \
     Moose@2.2012 \
     Devel::Declare@0.006022 \
     ExtUtils::XSBuilder@0.28 \
-    Apache::Test@1.31 \
     ModPerl::MM \
     Apache2::Cookie@2.13
 
