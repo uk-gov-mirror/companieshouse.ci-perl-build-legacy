@@ -1,87 +1,47 @@
-FROM centos:6.7
+FROM amazonlinux:2023
 
-ARG node_js_version=v6.17.1
-ARG node_js_package=node-${node_js_version}-linux-x64
-ARG ruby_main_version=2.3
-ARG ruby_version=ruby-${ruby_main_version}.4
-ARG bundler_version=1.15.0
+ARG perlbrew_root=/opt/perlbrew
 
-ENV LC_ALL="en_US.UTF-8"
-ENV LANG="en_US.UTF-8"
+ARG perl_version=5.10.1
+ARG perl_build_args=-Dusethreads
 
-RUN sed -i '/^mirrorlist/s/^/#/;/^#baseurl/{s/#//;s/mirror.centos.org\/centos\/$releasever/linuxsoft.cern.ch\/centos-vault\/6.7/}' /etc/yum.repos.d/CentOS-Base.repo
+# # Update system packages and install build tooling
+RUN dnf update && \
+    dnf upgrade -y && \
+    dnf install -y gcc \
+        awscli-2 \
+        bzip2 \
+        expat-devel \
+        file \
+        gcc-c++ \
+        git \
+        gzip \
+        openssl \
+        openssl-devel \
+        patch \
+        perl-deprecate \
+        perl-ExtUtils-MakeMaker \
+        tar \
+        unzip \
+        zip && \
+    dnf clean all && \
+    rm -rf /var/cache/dnf /tmp/*
 
-RUN yum install -y \
-    zip \
-    unzip \
-    bzip2 \
-    git \
-    patch \
-    file \
-    centos-release-scl \
-    expat-devel \
-    gcc \
-    gcc-c++ \
-    tar \
-    texlive-latex \
-    openssl-devel \
-    perl-core \
-    mod_perl \
-    libxslt-devel-1.1.26 \
-    httpd-devel
+# Install Perlbrew to support Perl source build
+ENV PERLBREW_ROOT=${perlbrew_root}
+RUN curl -L https://install.perlbrew.pl | bash
 
-RUN sed -i '/^baseurl/s/mirror.centos.org\/centos\/6/linuxsoft.cern.ch\/centos-vault\/6.7/' /etc/yum.repos.d/{CentOS-SCLo-scl-rh.repo,CentOS-SCLo-scl.repo}
+# Add Perlbrew to PATH environment variable
+ENV PATH ${perlbrew_root}/bin:$PATH
 
-RUN yum update -y \
-    ca-certificates \
-    curl \
-    nss
+# Patch and build Perl from source tree using additional build arguments and install App::cpanminus
+# and Test::Harness (the latter provides a TAP harness for running tests with the 'prove' command)
+RUN source /opt/perlbrew/etc/bashrc && \
+    perlbrew install -v perl-${perl_version} ${perl_build_args} && \
+    perlbrew install-cpanm -v && \
+    perlbrew use perl-${perl_version} && \
+    cpanm Test::Harness && \
+    perlbrew clean
 
-RUN curl -L http://cpanmin.us -o /usr/local/bin/cpanm \
-    && chmod u+x /usr/local/bin/cpanm
-
-RUN yum install -y \
-    epel-release
-
-RUN cpanm Algorithm::Diff@1.1903 \
-    Data::OptList@0.110 \
-    Term::ANSIColor@2.02 \
-    Test::Deep@1.130 \
-    Moose@2.2013 \
-    Devel::Declare@0.006022 \
-    ExtUtils::XSBuilder@0.28 \
-    Apache::Test@1.43 \
-    ModPerl::MM \
-    Apache2::Cookie@2.13
-
-RUN curl --tlsv1 -kLO https://nodejs.org/download/release/${node_js_version}/${node_js_package}.tar.gz \
-    && tar -C /usr/local -zxf ${node_js_package}.tar.gz \
-    && rm -f ${node_js_package}.tar.gz
-
-ENV PATH /usr/local/${node_js_package}/bin:$PATH
-
-RUN curl --tlsv1 -kLO https://cache.ruby-lang.org/pub/ruby/${ruby_main_version}/${ruby_version}.tar.gz -o ${ruby_version}.tar.gz \
-    && tar -xzf ${ruby_version}.tar.gz \
-    && rm -f ${ruby_version}.tar.gz \
-    && cd ${ruby_version} \
-    && ./configure --with-destdir=/ \
-    && make \
-    && make install
-
-RUN gem install bundler:${bundler_version}
-
-RUN sed -i '/^mirrorlist/s/^/#/;/^#baseurl/{s/#//;s/download/dl/;s/epel/archive\/epel/}' /etc/yum.repos.d/epel.repo
-
-RUN yum install -y \
-    libapreq2
-
-# Install AWS CLI v2
-RUN curl --tlsv1 "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" && \
-    unzip awscliv2.zip && \
-    ./aws/install && \
-    rm -rf ./aws && \
-    rm -f awscliv2.zip
-
-RUN curl --tlsv1 -O https://s3-eu-west-1.amazonaws.com/ch-public-rpms/xerces-c-legacy-2.7.0-3.x86_64.rpm && \
-    rpm -i xerces-c-legacy-2.7.0-3.x86_64.rpm && \
-    rm -f xerces-c-legacy-2.7.0-3.x86_64.rpm
+# Set local time zone
+RUN unlink /etc/localtime && ln -s /usr/share/zoneinfo/Europe/London /etc/localtime
