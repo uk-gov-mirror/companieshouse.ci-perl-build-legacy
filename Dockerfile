@@ -21,6 +21,7 @@ RUN dnf update && \
         patch \
         perl-deprecate \
         perl-ExtUtils-MakeMaker \
+        procps-ng \
         tar \
         unzip \
         zip && \
