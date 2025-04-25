@@ -5,7 +5,7 @@ ARG perlbrew_root=/opt/perlbrew
 ARG perl_version=5.10.1
 ARG perl_build_args=-Dusethreads
 
-# # Update system packages and install build tooling
+# Update system packages and install build tooling
 RUN dnf update && \
     dnf upgrade -y && \
     dnf install -y gcc \
