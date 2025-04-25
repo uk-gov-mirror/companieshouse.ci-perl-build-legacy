@@ -15,6 +15,7 @@ RUN dnf update && \
         file \
         gcc-c++ \
         git \
+        glibc-langpack-en \
         gzip \
         openssl \
         openssl-devel \
@@ -28,12 +29,15 @@ RUN dnf update && \
     dnf clean all && \
     rm -rf /var/cache/dnf /tmp/*
 
+ENV LANG="en_GB.UTF-8"
+ENV LC_ALL="en_GB.UTF-8"
+
 # Install Perlbrew to support Perl source build
-ENV PERLBREW_ROOT=${perlbrew_root}
+ENV PERLBREW_ROOT="${perlbrew_root}"
 RUN curl -L https://install.perlbrew.pl | bash
 
 # Add Perlbrew to PATH environment variable
-ENV PATH ${perlbrew_root}/bin:$PATH
+ENV PATH="${perlbrew_root}/bin:$PATH"
 
 # Patch and build Perl from source tree using additional build arguments and install App::cpanminus
 # and Test::Harness (the latter provides a TAP harness for running tests with the 'prove' command)
