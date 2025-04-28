@@ -41,7 +41,7 @@ ENV PATH="${perlbrew_root}/bin:$PATH"
 
 # Patch and build Perl from source tree using additional build arguments and install App::cpanminus
 RUN source /opt/perlbrew/etc/bashrc && \
-    perlbrew install -v perl-${perl_version} ${perl_build_args} && \
+    perlbrew install -j 4 -v perl-${perl_version} ${perl_build_args} && \
     perlbrew install-cpanm -v && \
     perlbrew switch perl-${perl_version} && \
     perlbrew clean
