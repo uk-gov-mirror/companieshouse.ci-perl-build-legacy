@@ -40,13 +40,19 @@ RUN curl -L https://install.perlbrew.pl | bash
 ENV PATH="${perlbrew_root}/bin:$PATH"
 
 # Patch and build Perl from source tree using additional build arguments and install App::cpanminus
-# and Test::Harness (the latter provides a TAP harness for running tests with the 'prove' command)
 RUN source /opt/perlbrew/etc/bashrc && \
     perlbrew install -v perl-${perl_version} ${perl_build_args} && \
     perlbrew install-cpanm -v && \
-    perlbrew use perl-${perl_version} && \
-    cpanm Test::Harness && \
+    perlbrew switch perl-${perl_version} && \
     perlbrew clean
+
+# Install system-wide Perl modules
+RUN source /opt/perlbrew/etc/bashrc && cpanm \
+    Algorithm::Diff@1.1903 \
+    Data::OptList@0.110 \
+    Sub::Exporter@0.987 \
+    Test::Deep@1.128 \
+    Moose@2.2012
 
 # Set local time zone
 RUN unlink /etc/localtime && ln -s /usr/share/zoneinfo/Europe/London /etc/localtime
