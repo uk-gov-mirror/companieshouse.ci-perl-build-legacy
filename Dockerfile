@@ -43,10 +43,13 @@ RUN curl -L http://cpanmin.us -o /usr/local/bin/cpanm \
 RUN yum install -y \
     epel-release
 
-RUN cpanm Algorithm::Diff@1.1903 \
+# Sub::Exporter is an unversioned transitive dependency with breaking changes;
+# dependency chain: Moose -> Test::CleanNamespaces -> Sub::Exporter
+RUN cpanm -v Algorithm::Diff@1.1903 \
     Data::OptList@0.110 \
     Term::ANSIColor@2.02 \
     Test::Deep@1.130 \
+    Sub::Exporter@0.987 \
     Moose@2.2013 \
     Devel::Declare@0.006022 \
     ExtUtils::XSBuilder@0.28 \
