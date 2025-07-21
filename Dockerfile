@@ -1,3 +1,22 @@
+FROM centos:6.7 AS prebuild
+
+ARG AWS_ACCESS_KEY_ID
+ARG AWS_SECRET_ACCESS_KEY
+ARG AWS_SESSION_TOKEN
+
+RUN sed -i '/^mirrorlist/s/^/#/;/^#baseurl/{s/#//;s/mirror.centos.org\/centos\/$releasever/linuxsoft.cern.ch\/centos-vault\/6.7/}' /etc/yum.repos.d/CentOS-Base.repo
+
+RUN yum install -y unzip
+
+# Note versions of AWS CLI >2.17.51 require glibc 2.14
+RUN curl --tlsv1 "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.17.51.zip" -o "awscliv2.zip" && \
+    unzip awscliv2.zip && \
+    ./aws/install && \
+    rm -rf ./aws && \
+    rm -f awscliv2.zip
+
+RUN aws s3 cp s3://ch-public-rpms/xerces-c-legacy-2.7.0-3.x86_64.rpm /
+
 FROM centos:6.7
 
 ARG node_js_version=v6.17.1
@@ -40,8 +59,7 @@ RUN yum update -y \
 RUN curl -L http://cpanmin.us -o /usr/local/bin/cpanm \
     && chmod u+x /usr/local/bin/cpanm
 
-RUN yum install -y \
-    epel-release
+RUN yum install -y epel-release
 
 # Sub::Exporter is an unversioned transitive dependency with breaking changes;
 # dependency chain: Moose -> Test::CleanNamespaces -> Sub::Exporter
@@ -78,13 +96,13 @@ RUN sed -i '/^mirrorlist/s/^/#/;/^#baseurl/{s/#//;s/download/dl/;s/epel/archive\
 RUN yum install -y \
     libapreq2
 
-# Install AWS CLI v2
-RUN curl --tlsv1 "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" && \
+RUN curl --tlsv1 "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.17.51.zip" -o "awscliv2.zip" && \
     unzip awscliv2.zip && \
     ./aws/install && \
     rm -rf ./aws && \
     rm -f awscliv2.zip
 
-RUN curl --tlsv1 -O https://s3-eu-west-1.amazonaws.com/ch-public-rpms/xerces-c-legacy-2.7.0-3.x86_64.rpm && \
-    rpm -i xerces-c-legacy-2.7.0-3.x86_64.rpm && \
-    rm -f xerces-c-legacy-2.7.0-3.x86_64.rpm
+COPY --from=prebuild /xerces-c-legacy-2.7.0-3.x86_64.rpm /
+
+RUN rpm -i /xerces-c-legacy-2.7.0-3.x86_64.rpm && \
+    rm -f /xerces-c-legacy-2.7.0-3.x86_64.rpm
