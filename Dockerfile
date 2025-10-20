@@ -30,23 +30,24 @@ ENV LANG="en_GB.utf-8"
 RUN sed -i '/^mirrorlist/s/^/#/;/^#baseurl/{s/#//;s/mirror.centos.org\/centos\/$releasever/linuxsoft.cern.ch\/centos-vault\/6.7/}' /etc/yum.repos.d/CentOS-Base.repo
 
 RUN yum install -y \
-    zip \
-    unzip \
     bzip2 \
-    git \
-    patch \
-    file \
     centos-release-scl \
     expat-devel \
+    file \
     gcc \
     gcc-c++ \
+    git \
+    httpd-devel \
+    libaio \
+    libxslt-devel-1.1.26 \
+    mod_perl \
+    openssl-devel \
+    patch \
+    perl-core \
     tar \
     texlive-latex \
-    openssl-devel \
-    perl-core \
-    mod_perl \
-    libxslt-devel-1.1.26 \
-    httpd-devel
+    unzip \
+    zip
 
 RUN sed -i '/^baseurl/s/mirror.centos.org\/centos\/6/linuxsoft.cern.ch\/centos-vault\/6.7/' /etc/yum.repos.d/{CentOS-SCLo-scl-rh.repo,CentOS-SCLo-scl.repo}
 
