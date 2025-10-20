@@ -11,8 +11,8 @@ RUN curl --tlsv1 "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.17.51.z
     rm -rf ./aws && \
     rm -f awscliv2.zip
 
- RUN --mount=type=secret,id=aws-access-key-id \
-     --mount=type=secret,id=aws-secret-access-key \
+ RUN --mount=type=secret,id=aws-access-key-id-test \
+     --mount=type=secret,id=aws-secret-access-key-test \
     mkdir /rpms \
     && cat /run/secrets/aws-access-key-id-test \
     && cat /run/secrets/aws-secret-access-key-test
