@@ -1,3 +1,5 @@
+# syntax=docker/dockerfile:1
+
 FROM centos:6.7 AS prebuild
 
 RUN sed -i '/^mirrorlist/s/^/#/;/^#baseurl/{s/#//;s/mirror.centos.org\/centos\/$releasever/linuxsoft.cern.ch\/centos-vault\/6.7/}' /etc/yum.repos.d/CentOS-Base.repo
