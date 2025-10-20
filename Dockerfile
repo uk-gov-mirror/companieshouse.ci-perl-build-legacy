@@ -82,7 +82,7 @@ RUN curl --tlsv1 -kLO https://nodejs.org/download/release/${node_js_version}/${n
     && tar -C /usr/local -zxf ${node_js_package}.tar.gz \
     && rm -f ${node_js_package}.tar.gz
 
-ENV PATH /usr/local/${node_js_package}/bin:$PATH
+ENV PATH=/usr/local/${node_js_package}/bin:$PATH
 
 RUN curl --tlsv1 -kLO https://cache.ruby-lang.org/pub/ruby/${ruby_main_version}/${ruby_version}.tar.gz -o ${ruby_version}.tar.gz \
     && tar -xzf ${ruby_version}.tar.gz \
@@ -99,13 +99,21 @@ RUN sed -i '/^mirrorlist/s/^/#/;/^#baseurl/{s/#//;s/download/dl/;s/epel/archive\
 RUN yum install -y \
     libapreq2
 
-RUN curl --tlsv1 "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.17.51.zip" -o "awscliv2.zip" && \
-    unzip awscliv2.zip && \
-    ./aws/install && \
-    rm -rf ./aws && \
-    rm -f awscliv2.zip
+RUN curl --tlsv1 "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.17.51.zip" -o "awscliv2.zip" \
+    && unzip awscliv2.zip \
+    && ./aws/install \
+    && rm -rf ./aws \
+    && rm -f awscliv2.zip
 
-COPY --from=prebuild /xerces-c-legacy-2.7.0-3.x86_64.rpm /
+COPY --from=prebuild /rpms /rpms
+RUN rpm -i /rpms/xerces-c-legacy-2.7.0-3.x86_64.rpm \
+    && rpm -i /rpms/oracle-instantclient11.2-basic-11.2.0.4.0-1.x86_64.rpm \
+    && rpm -i /rpms/oracle-instantclient11.2-devel-11.2.0.4.0-1.x86_64.rpm \
+    && rpm -i /rpms/oracle-instantclient11.2-sqlplus-11.2.0.4.0-1.x86_64.rpm \
+    && rm -rf /rpms
 
-RUN rpm -i /xerces-c-legacy-2.7.0-3.x86_64.rpm && \
-    rm -f /xerces-c-legacy-2.7.0-3.x86_64.rpm
+# Update linker cache for Oracle Instant Client libraries
+RUN echo "/usr/lib/oracle/11.2/client64/lib" > /etc/ld.so.conf.d/oracle-instantclient.conf \
+    && ldconfig
+
+ENV ORACLE_HOME=/usr/lib/oracle/11.2/client64
