@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1
+# syntax=docker/dockerfile:1.19.0
 
 FROM centos:6.7 AS prebuild
 
