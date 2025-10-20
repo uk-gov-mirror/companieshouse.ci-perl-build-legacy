@@ -1,8 +1,5 @@
 FROM centos:6.7 AS prebuild
 
-ARG AWS_ACCESS_KEY_ID
-ARG AWS_SECRET_ACCESS_KEY
-
 RUN sed -i '/^mirrorlist/s/^/#/;/^#baseurl/{s/#//;s/mirror.centos.org\/centos\/$releasever/linuxsoft.cern.ch\/centos-vault\/6.7/}' /etc/yum.repos.d/CentOS-Base.repo
 
 RUN yum install -y unzip
@@ -14,7 +11,13 @@ RUN curl --tlsv1 "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.17.51.z
     rm -rf ./aws && \
     rm -f awscliv2.zip
 
-RUN aws s3 cp s3://ch-public-rpms/xerces-c-legacy-2.7.0-3.x86_64.rpm /
+ RUN --mount=type=secret,id=aws-access-key-id,env=AWS_ACCESS_KEY_ID \
+     --mount=type=secret,id=aws-secret-access-key,env=AWS_SECRET_ACCESS_KEY \
+    mkdir /rpms \
+    && aws s3 cp s3://ch-public-rpms/xerces-c-legacy-2.7.0-3.x86_64.rpm /rpms \
+    && aws s3 cp s3://ch-public-rpms/oracle-instantclient11.2-basic-11.2.0.4.0-1.x86_64.rpm /rpms \
+    && aws s3 cp s3://ch-public-rpms/oracle-instantclient11.2-devel-11.2.0.4.0-1.x86_64.rpm /rpms \
+    && aws s3 cp s3://ch-public-rpms/oracle-instantclient11.2-sqlplus-11.2.0.4.0-1.x86_64.rpm /rpms
 
 FROM centos:6.7
 
