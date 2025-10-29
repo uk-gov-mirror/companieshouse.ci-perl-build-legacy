@@ -38,7 +38,7 @@ RUN --mount=type=secret,id=aws-access-key-id,env=AWS_ACCESS_KEY_ID \
 ENV ORACLE_HOME=/usr/lib/oracle/11.2/client64
 
 # Update linker cache for Oracle Instant Client libraries
-RUN echo "/usr/lib/oracle/11.2/client64/lib" > /etc/ld.so.conf.d/oracle-instantclient.conf \
+RUN echo "/usr/lib/oracle/11.2/client64/lib" > /etc/ld.so.conf.d/oracle-instant-client.conf \
    && ldconfig
 
 WORKDIR /usr/src
