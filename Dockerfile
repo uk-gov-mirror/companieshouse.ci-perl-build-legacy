@@ -97,7 +97,8 @@ RUN curl -LO https://www.cpan.org/src/5.0/perl-5.10.1.tar.gz \
         -Dscriptdir=/usr/bin \
         -Dusesitecustomize \
     && make \
-    && make install
+    && make install \
+    && rm -rf perl-5.10.1*
 
 ENV PATH="/opt/perl-5.10.1/bin:${PATH}"
 
@@ -107,7 +108,8 @@ RUN curl -LO https://archive.apache.org/dist/httpd/httpd-2.2.15.tar.gz \
     && cd httpd-2.2.15 \
     && ./configure --prefix=/opt/apache2.2 --enable-so --enable-mods-shared=all \
     && make \
-    && make install
+    && make install \
+    && rm -rf httpd-2.2.15*
 
 ENV PATH="/opt/apache2.2/bin:${PATH}"
 
@@ -117,7 +119,8 @@ RUN curl -LO  https://archive.apache.org/dist/perl/mod_perl-2.0.4.tar.gz \
     && cd mod_perl-2.0.4 \
     && perl Makefile.PL MP_APXS=/opt/apache2.2/bin/apxs \
     && make \
-    && make install
+    && make install \
+    && rm -rf mod_perl-2.0.4*
 
 # Dependency fixes
 
@@ -132,10 +135,10 @@ RUN curl -LO https://rpmfind.net/linux/atrpms/sl6-x86_64/atrpms/testing/libgcryp
 
 # libdb-4.7.so is a dependency of perl5/x86_64-linux-thread-multi/auto/XML/LibXSLT/LibXSLT.so; these packages are
 # sourced from Amazon Linux 2 and should remain compatible with amazonlinux:2023
-RUN curl -OL https://cdn.amazonlinux.com/2/core/2.0/x86_64/6b0225ccc542f3834c95733dcf321ab9f1e77e6ca6817469771a8af7c49efe6c/../../../../../blobstore/d22888ce0d27d957602f52ad9fccc147f05ad22040cb1b907e43e6fc566475a0/compat-db-headers-4.7.25-28.amzn2.noarch.rpm \
+RUN curl -LO https://cdn.amazonlinux.com/2/core/2.0/x86_64/6b0225ccc542f3834c95733dcf321ab9f1e77e6ca6817469771a8af7c49efe6c/../../../../../blobstore/d22888ce0d27d957602f52ad9fccc147f05ad22040cb1b907e43e6fc566475a0/compat-db-headers-4.7.25-28.amzn2.noarch.rpm \
     && rpm -i compat-db-headers-4.7.25-28.amzn2.noarch.rpm \
     && rm compat-db-headers-4.7.25-28.amzn2.noarch.rpm \
-    && curl -OL https://cdn.amazonlinux.com/2/core/2.0/x86_64/6b0225ccc542f3834c95733dcf321ab9f1e77e6ca6817469771a8af7c49efe6c/../../../../../blobstore/6a417ef550454869b1444d62bf8588079775d890ceb44a43a636aa9145e6337a/compat-db47-4.7.25-28.amzn2.x86_64.rpm \
+    && curl -LO https://cdn.amazonlinux.com/2/core/2.0/x86_64/6b0225ccc542f3834c95733dcf321ab9f1e77e6ca6817469771a8af7c49efe6c/../../../../../blobstore/6a417ef550454869b1444d62bf8588079775d890ceb44a43a636aa9145e6337a/compat-db47-4.7.25-28.amzn2.x86_64.rpm \
     && rpm -i compat-db47-4.7.25-28.amzn2.x86_64.rpm \
     && rm compat-db47-4.7.25-28.amzn2.x86_64.rpm
 
