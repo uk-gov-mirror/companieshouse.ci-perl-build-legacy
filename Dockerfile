@@ -161,3 +161,8 @@ RUN echo "/opt/apache2.2/lib" > /etc/ld.so.conf.d/httpd.conf \
 
 # Set local time zone
 RUN unlink /etc/localtime && ln -s /usr/share/zoneinfo/Europe/London /etc/localtime
+
+# Set system locale
+RUN dnf install -y glibc-langpack-en
+ENV LANG="en_GB.UTF-8"
+ENV LC_ALL="en_GB.UTF-8"
