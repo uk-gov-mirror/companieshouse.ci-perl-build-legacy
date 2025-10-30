@@ -1,3 +1,5 @@
+# syntax=docker/dockerfile:1.19.0
+
 FROM amazonlinux:2023
 
 # Install build dependencies
