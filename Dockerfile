@@ -144,5 +144,17 @@ RUN curl -LO https://cdn.amazonlinux.com/2/core/2.0/x86_64/6b0225ccc542f3834c957
     && rpm -i compat-db47-4.7.25-28.amzn2.x86_64.rpm \
     && rm compat-db47-4.7.25-28.amzn2.x86_64.rpm
 
+# Install libapreq2 (provides libapreq2.so.3, Apache2::Request, and Apache2::Cookie)
+RUN curl -LO https://www.apache.org/dist/httpd/libapreq/libapreq2-2.17.tar.gz \
+    && tar -xzf libapreq2-2.17.tar.gz \
+    && cd libapreq2-2.17 \
+    && perl Makefile.PL --with-apache2-apxs=/opt/apache2.2/bin/apxs \
+    && make \
+    && make install
+
+# Update linker cache for Apache HTTP Server (includes libapreq2 libraries)
+RUN echo "/opt/apache2.2/lib" > /etc/ld.so.conf.d/httpd.conf \
+    && ldconfig
+
 # Clean up
 RUN rm -rf /usr/src/*
