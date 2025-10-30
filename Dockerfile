@@ -152,11 +152,9 @@ RUN curl -LO https://www.apache.org/dist/httpd/libapreq/libapreq2-2.17.tar.gz \
     && cd libapreq2-2.17 \
     && perl Makefile.PL --with-apache2-apxs=/opt/apache2.2/bin/apxs \
     && make \
-    && make install
+    && make install \
+    && rm -rf libapreq2-2.17*
 
 # Update linker cache for Apache HTTP Server (includes libapreq2 libraries)
 RUN echo "/opt/apache2.2/lib" > /etc/ld.so.conf.d/httpd.conf \
     && ldconfig
-
-# Clean up
-RUN rm -rf /usr/src/*
