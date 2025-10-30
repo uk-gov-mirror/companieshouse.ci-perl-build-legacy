@@ -158,3 +158,6 @@ RUN curl -LO https://www.apache.org/dist/httpd/libapreq/libapreq2-2.17.tar.gz \
 # Update linker cache for Apache HTTP Server (includes libapreq2 libraries)
 RUN echo "/opt/apache2.2/lib" > /etc/ld.so.conf.d/httpd.conf \
     && ldconfig
+
+# Set local time zone
+RUN unlink /etc/localtime && ln -s /usr/share/zoneinfo/Europe/London /etc/localtime
